@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Skrip Affiliate Gemini</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Tema Dasar (Light) */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #ffffff;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Print Media Query untuk PDF (menyembunyikan kontrol/tombol) */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .script-card {
+                page-break-inside: avoid;
+                border: 1px solid #ccc !important;
+                margin-bottom: 1rem;
+            }
+            body {
+                background: none !important;
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+</head>
+<!-- Latar belakang gradient biru muda di Light Mode, dan gradient gelap di Dark Mode -->
+<body class="p-4 md:p-8 min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 transition-colors duration-500">
+
+    <div class="max-w-4xl mx-auto relative">
+        <header class="text-center mb-10">
+            <!-- Tombol Toggle Dark/Light Mode -->
+            <button id="theme-toggle" class="no-print p-3 rounded-full absolute top-0 right-0 md:top-4 md:right-4 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-yellow-400 transition-colors duration-200 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 shadow-md">
+                <!-- Ikon Bulan (Dark Mode) -->
+                <svg id="moon-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 12.003 12.003 0 0012 21c3.953 0 7.426-1.571 10-4.172v-1.474z"></path></svg>
+                <!-- Ikon Matahari (Light Mode) -->
+                <svg id="sun-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            </button>
+
+            <h1 class="text-3xl md:text-4xl font-extrabold text-blue-800 dark:text-blue-400">Generator Skrip Konten Affiliate 🚀</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-2">Buat konten promosi yang menarik dalam Bahasa Indonesia dengan cepat menggunakan Gemini AI.</p>
+        </header>
+
+        <!-- Area Input Kontrol -->
+        <div id="controls" class="no-print bg-white dark:bg-gray-800 p-6 shadow-xl rounded-2xl mb-8 border border-gray-200 dark:border-gray-700 transition-colors duration-500">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700 dark:text-gray-200">Pengaturan Skrip</h2>
+            
+            <form id="script-form" class="space-y-4">
+                
+                <!-- 1. Link/Nama Produk -->
+                <div>
+                    <label for="product-input" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        Link Produk atau Deskripsi Singkat Produk:
+                    </label>
+                    <textarea id="product-input" rows="3" required
+                        placeholder="Contoh: Sepatu lari terbaru yang sangat ringan dan memiliki bantalan responsif. Link: [Link produk Anda di sini]"
+                        class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 resize-y bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-100"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    
+                    <!-- 2. Style Bahasa -->
+                    <div>
+                        <label for="style-select" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Style Bahasa:</label>
+                        <select id="style-select" required
+                            class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                            <option value="Persuasif/Jualan">Persuasif/Jualan (Mengajak beli)</option>
+                            <option value="Informatif/Formal">Informatif/Formal (Gaya ulasan profesional)</option>
+                            <option value="Santai/Friendly">Santai/Friendly (Gaya obrolan teman)</option>
+                        </select>
+                    </div>
+
+                    <!-- 3. Panjang Tulisan -->
+                    <div>
+                        <label for="length-select" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Panjang Tulisan:</label>
+                        <select id="length-select" required
+                            class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                            <option value="Singkat (3-5 kalimat)">Singkat (3-5 kalimat)</option>
+                            <option value="Sedang (5-10 kalimat)">Sedang (5-10 kalimat)</option>
+                        </select>
+                    </div>
+
+                    <!-- 4. Jumlah Hasil Generate -->
+                    <div>
+                        <label for="quantity-input" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Jumlah Hasil Generate (1-5):</label>
+                        <input type="number" id="quantity-input" min="1" max="5" value="2" required
+                            class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-100">
+                    </div>
+
+                </div>
+
+                <!-- Tombol Generate -->
+                <button type="submit" id="generate-button"
+                    class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-md text-base font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out disabled:opacity-50">
+                    <span id="button-text">Generate Skrip Sekarang</span>
+                    <div id="spinner" class="spinner hidden ml-3"></div>
+                </button>
+            </form>
+        </div>
+
+        <!-- Area Output Hasil -->
+        <div id="results-area" class="mt-8">
+            <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4 border-b pb-2 border-gray-300 dark:border-gray-700">Hasil Skrip Konten</h2>
+            
+            <div id="error-message" class="no-print hidden bg-red-100 dark:bg-red-900 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-300 px-4 py-3 rounded relative mb-4" role="alert">
+                <strong class="font-bold">Error!</strong>
+                <span class="block sm:inline" id="error-text"></span>
+            </div>
+
+            <div id="scripts-container" class="space-y-6">
+                <!-- Skrip yang dihasilkan akan masuk di sini -->
+                <p id="initial-message" class="text-center text-gray-500 dark:text-gray-400 p-8 border border-dashed rounded-xl bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 transition-colors duration-500">
+                    Isi formulir di atas dan klik 'Generate Skrip Sekarang' untuk memulai.
+                </p>
+            </div>
+
+            <!-- Tombol Aksi Global -->
+            <div id="global-actions" class="no-print mt-8 pt-4 border-t border-gray-300 dark:border-gray-700 hidden flex flex-wrap gap-3">
+                 <button onclick="exportToTxt()"
+                    class="flex items-center justify-center py-2 px-4 rounded-lg shadow-md text-base font-medium text-gray-700 dark:text-gray-100 bg-green-200 dark:bg-green-700 hover:bg-green-300 dark:hover:bg-green-600 transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Export Semua ke Dokumen (.txt)
+                </button>
+                <button onclick="exportToPdf()"
+                    class="flex items-center justify-center py-2 px-4 rounded-lg shadow-md text-base font-medium text-gray-700 dark:text-gray-100 bg-red-200 dark:bg-red-700 hover:bg-red-300 dark:hover:bg-red-600 transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                    Export ke PDF (Cetak)
+                </button>
+            </div>
+
+            <!-- Modal Salin/Notifikasi -->
+            <div id="copy-modal" class="no-print fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50 hidden" onclick="this.classList.add('hidden')">
+                <div class="bg-white dark:bg-gray-700 p-6 rounded-lg shadow-2xl transition duration-300" onclick="event.stopPropagation()">
+                    <p class="text-lg font-semibold text-green-600 dark:text-green-400 flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        Berhasil Disalin!
+                    </p>
+                    <p class="text-gray-500 dark:text-gray-400 mt-2">Skrip sudah ada di clipboard Anda.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Variabel global untuk API
+        const apiKey = ""; // API Key akan disediakan oleh lingkungan Canvas
+        const API_MODEL = 'gemini-2.5-flash-preview-09-2025';
+
+        // DOM Elements
+        const html = document.documentElement;
+        const themeToggle = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+        const form = document.getElementById('script-form');
+        const productInput = document.getElementById('product-input');
+        const styleSelect = document.getElementById('style-select');
+        const lengthSelect = document.getElementById('length-select');
+        const quantityInput = document.getElementById('quantity-input');
+        const scriptsContainer = document.getElementById('scripts-container');
+        const initialMessage = document.getElementById('initial-message');
+        const generateButton = document.getElementById('generate-button');
+        const buttonText = document.getElementById('button-text');
+        const spinner = document.getElementById('spinner');
+        const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+        const copyModal = document.getElementById('copy-modal');
+        const globalActions = document.getElementById('global-actions');
+
+        let generatedScripts = []; // Menyimpan semua skrip yang dihasilkan
+
+        // --- DARK MODE LOGIC ---
+
+        // Inisialisasi tema dari localStorage atau default ke 'light'
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            html.classList.add('dark');
+            moonIcon.classList.add('hidden');
+            sunIcon.classList.remove('hidden');
+        } else {
+            html.classList.remove('dark');
+            sunIcon.classList.add('hidden');
+            moonIcon.classList.remove('hidden');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.theme = 'light';
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                html.classList.add('dark');
+                localStorage.theme = 'dark';
+                moonIcon.classList.add('hidden');
+                sunIcon.classList.remove('hidden');
+            }
+        });
+
+
+        // --- FUNGSI UTILITY ---
+
+        /**
+         * Menampilkan notifikasi "Berhasil Disalin"
+         */
+        function showCopyModal() {
+            copyModal.classList.remove('hidden');
+            setTimeout(() => {
+                copyModal.classList.add('hidden');
+            }, 1500);
+        }
+
+        /**
+         * Mengimplementasikan fitur Salin ke Clipboard
+         * @param {string} textToCopy Teks yang akan disalin
+         */
+        function copyToClipboard(textToCopy) {
+            // Menggunakan execCommand karena navigator.clipboard mungkin dibatasi di iFrame
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            
+            try {
+                document.execCommand('copy');
+                showCopyModal();
+            } catch (err) {
+                console.error('Gagal menyalin:', err);
+                // Fallback sederhana jika execCommand gagal
+            } finally {
+                document.body.removeChild(tempInput);
+            }
+        }
+
+        /**
+         * Membuat elemen card skrip hasil generate
+         * @param {string} title Judul skrip
+         * @param {string} content Isi skrip
+         * @returns {string} HTML untuk card
+         */
+        function createScriptCard(title, content) {
+            const cleanContent = content.trim();
+            
+            return `
+                <div class="script-card bg-white dark:bg-gray-800 p-5 md:p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 transition-colors duration-500">
+                    <h3 class="text-lg font-bold text-blue-700 dark:text-blue-300 mb-3">${title}</h3>
+                    <div class="script-content whitespace-pre-wrap text-gray-700 dark:text-gray-300 leading-relaxed bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-dashed border-gray-300 dark:border-gray-600">
+                        ${cleanContent.replace(/</g, "&lt;").replace(/>/g, "&gt;")}
+                    </div>
+                    <div class="mt-4 flex space-x-3 no-print">
+                        <button onclick="copyToClipboard('${cleanContent.replace(/'/g, "\\'")}')"
+                            class="flex-1 flex items-center justify-center py-2 px-4 rounded-lg shadow-sm text-sm font-medium text-white bg-blue-500 hover:bg-blue-600 transition duration-150">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v2"></path></svg>
+                            Salin Skrip
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        /**
+         * Mengimplementasikan fitur Ekspor ke Word (sebagai file .txt)
+         */
+        window.exportToTxt = function() {
+            if (generatedScripts.length === 0) {
+                console.warn('Tidak ada skrip untuk diekspor.');
+                return;
+            }
+
+            const header = `=== Laporan Skrip Konten Afiliasi - Dibuat oleh Gemini AI ===\nTanggal: ${new Date().toLocaleDateString('id-ID')}\n\n`;
+            
+            const content = generatedScripts.map((script, index) => {
+                const title = script.title || `Skrip Afiliasi #${index + 1}`;
+                return `[SKRIP AFILIASI #${index + 1}: ${title.toUpperCase()}]\n${'-'.repeat(title.length + 20)}\n${script.content}\n\n==============================================\n\n`;
+            }).join('');
+            
+            const fullContent = header + content;
+
+            // Buat Blob dan download
+            const blob = new Blob([fullContent], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Skrip_Affiliate_Gemini_Export.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        /**
+         * Mengimplementasikan fitur Ekspor ke PDF (menggunakan window.print)
+         */
+        window.exportToPdf = function() {
+            if (generatedScripts.length === 0) {
+                console.warn('Tidak ada skrip untuk diekspor.');
+                return;
+            }
+            // window.print() akan membuka dialog cetak browser
+            // Pengguna dapat memilih "Save as PDF" di dialog tersebut.
+            window.print();
+        }
+
+        /**
+         * Mengatur status loading tombol
+         * @param {boolean} isLoading Status loading
+         */
+        function setLoading(isLoading) {
+            generateButton.disabled = isLoading;
+            if (isLoading) {
+                buttonText.textContent = 'Menciptakan Skrip...';
+                spinner.classList.remove('hidden');
+                errorMessage.classList.add('hidden');
+            } else {
+                buttonText.textContent = 'Generate Skrip Sekarang';
+                spinner.classList.add('hidden');
+            }
+        }
+
+        // --- FUNGSI API GEMINI ---
+
+        /**
+         * Mengambil skrip dari Gemini API
+         * @param {object} settings Pengaturan skrip dari form
+         */
+        async function fetchScripts(settings) {
+            const { product, style, length, quantity } = settings;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${API_MODEL}:generateContent?key=${apiKey}`;
+            const numScripts = parseInt(quantity);
+
+            const systemPrompt = `Anda adalah ahli pemasaran konten afiliasi yang cerdas, fokus pada penjualan yang etis. Tugas Anda adalah membuat skrip yang sangat menarik dan unik untuk produk tertentu. Jawab sepenuhnya dalam Bahasa Indonesia.`;
+            
+            const userQuery = `Buatkan ${numScripts} skrip konten afiliasi yang unik dan tidak berulang. 
+                Produk yang akan dipromosikan: "${product}".
+                Gaya Bahasa yang Diinginkan: ${style}.
+                Panjang Tulisan yang Diinginkan: ${length}.
+                Skrip harus diakhiri dengan Call to Action (CTA) yang kuat dan menyarankan pembaca untuk mengklik tautan (asumsikan tautan tersebut akan Anda tempelkan sendiri).`;
+
+            // Struktur JSON yang diminta
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            scripts: {
+                                type: "ARRAY",
+                                description: "Daftar skrip konten afiliasi yang dihasilkan.",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        title: { "type": "STRING", "description": "Judul singkat (maks. 5 kata) untuk skrip ini, mis. Skrip Jualan Cepat, Ulasan Mendalam Produk." },
+                                        content: { "type": "STRING", "description": "Isi lengkap skrip konten afiliasi yang persuasif dan menarik dalam Bahasa Indonesia, sesuai dengan panjang dan gaya yang diminta." }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            let attempts = 0;
+            const maxAttempts = 3;
+
+            while (attempts < maxAttempts) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API Error: ${response.statusText} (${response.status})`);
+                    }
+
+                    const result = await response.json();
+                    
+                    if (result.candidates && result.candidates.length > 0 &&
+                        result.candidates[0].content && result.candidates[0].content.parts &&
+                        result.candidates[0].content.parts.length > 0) {
+                        
+                        const jsonString = result.candidates[0].content.parts[0].text;
+                        const parsedJson = JSON.parse(jsonString);
+                        
+                        if (parsedJson && parsedJson.scripts) {
+                            return parsedJson.scripts;
+                        } else {
+                            // Mencoba parsing jika AI memberikan markdown code block
+                            const cleanedJson = jsonString.replace(/^```json\s*|```\s*$/g, '');
+                            const fallbackParsedJson = JSON.parse(cleanedJson);
+                            if (fallbackParsedJson && fallbackParsedJson.scripts) {
+                                return fallbackParsedJson.scripts;
+                            } else {
+                                throw new Error("Format JSON tidak valid atau skrip tidak ditemukan.");
+                            }
+                        }
+                    } else {
+                        throw new Error("Respon dari AI tidak mengandung konten yang valid.");
+                    }
+
+                } catch (error) {
+                    attempts++;
+                    console.error(`Attempt ${attempts} failed:`, error);
+                    if (attempts >= maxAttempts) {
+                        throw new Error(`Gagal menghasilkan skrip setelah ${maxAttempts} kali percobaan. Coba lagi nanti. Detail: ${error.message}`);
+                    }
+                    await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempts) * 1000)); // Exponential backoff
+                }
+            }
+        }
+
+
+        // --- EVENT HANDLER ---
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            setLoading(true);
+            scriptsContainer.innerHTML = '';
+            globalActions.classList.add('hidden');
+            generatedScripts = [];
+            
+            const settings = {
+                product: productInput.value.trim(),
+                style: styleSelect.value,
+                length: lengthSelect.value,
+                quantity: quantityInput.value,
+            };
+
+            try {
+                const scripts = await fetchScripts(settings);
+                generatedScripts = scripts; // Simpan skrip untuk fungsi export
+                let htmlContent = '';
+                
+                if (scripts.length === 0) {
+                    htmlContent = `<p class="text-center text-gray-500 dark:text-gray-400 p-8 border border-dashed rounded-xl bg-yellow-50 dark:bg-yellow-900 border-yellow-300 dark:border-yellow-700">AI tidak dapat menghasilkan skrip. Coba ganti deskripsi produk.</p>`;
+                } else {
+                    scripts.forEach((script) => {
+                        htmlContent += createScriptCard(
+                            script.title || `Skrip Afiliasi Baru`, 
+                            script.content || "Konten tidak tersedia."
+                        );
+                    });
+                    globalActions.classList.remove('hidden');
+                }
+
+                scriptsContainer.innerHTML = htmlContent;
+
+            } catch (error) {
+                console.error("Kesalahan utama:", error);
+                errorText.textContent = error.message || "Terjadi kesalahan yang tidak terduga saat menghubungi AI. Periksa koneksi Anda.";
+                errorMessage.classList.remove('hidden');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+    </script>
+</body>
+</html>
